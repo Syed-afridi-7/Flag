@@ -1,0 +1,462 @@
+/* app/static/css/hacker.css — Custom cyberpunk / terminal styles */
+
+/* ================================================
+   Base
+   ================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  background-color: #000;
+  color: #00ff41;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}
+
+/* ================================================
+   Scrollbar
+   ================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0d0d0d; }
+::-webkit-scrollbar-thumb { background: #00ff41; border-radius: 3px; }
+
+/* ================================================
+   Selection
+   ================================================ */
+::selection { background: #00ff41; color: #000; }
+
+/* ================================================
+   Neon Button
+   ================================================ */
+.btn-neon {
+  display: inline-block;
+  color: #00ff41;
+  border: 1px solid #00ff41;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-neon:hover, .btn-neon:focus {
+  background: #00ff41;
+  color: #000;
+  box-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;
+  outline: none;
+}
+
+.btn-cyan {
+  display: inline-block;
+  color: #00f5ff;
+  border: 1px solid #00f5ff;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-cyan:hover { background: #00f5ff; color: #000; box-shadow: 0 0 10px #00f5ff; }
+
+.btn-danger {
+  display: inline-block;
+  color: #ff4444;
+  border: 1px solid #ff4444;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-danger:hover { background: #ff4444; color: #000; box-shadow: 0 0 10px #ff4444; }
+
+.btn-yellow {
+  display: inline-block;
+  color: #ffff00;
+  border: 1px solid #ffff00;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-yellow:hover { background: #ffff00; color: #000; box-shadow: 0 0 10px #ffff00; }
+
+/* ================================================
+   Terminal Card
+   ================================================ */
+.terminal-card {
+  background: #0d0d0d;
+  border: 1px solid #1a2a1a;
+  border-radius: 6px;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.terminal-card:hover {
+  border-color: #00ff41;
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Non-hoverable variant */
+.terminal-card-static {
+  background: #0d0d0d;
+  border: 1px solid #1a2a1a;
+  border-radius: 6px;
+}
+
+/* ================================================
+   Terminal Input
+   ================================================ */
+.terminal-input {
+  background: #0d0d0d;
+  border: 1px solid #1a3a1a;
+  border-radius: 4px;
+  color: #00ff41;
+  font-family: inherit;
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+.terminal-input:focus {
+  border-color: #00ff41;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.3);
+}
+.terminal-input::placeholder { color: #1a4a1a; }
+
+/* Terminal Select */
+.terminal-select {
+  background: #0d0d0d;
+  border: 1px solid #1a3a1a;
+  border-radius: 4px;
+  color: #00ff41;
+  font-family: inherit;
+  padding: 0.4rem 0.6rem;
+  outline: none;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+.terminal-select:focus {
+  border-color: #00ff41;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.3);
+}
+
+/* ================================================
+   Glitch heading
+   ================================================ */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.glitch:hover::before {
+  color: #00f5ff;
+  animation: glitch-clip 0.3s steps(2, end) infinite;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+  opacity: 0.8;
+  transform: translateX(-2px);
+}
+.glitch:hover::after {
+  color: #ff00ff;
+  animation: glitch-clip 0.3s steps(2, end) infinite reverse;
+  clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+  opacity: 0.8;
+  transform: translateX(2px);
+}
+@keyframes glitch-clip {
+  0% { transform: translateX(-2px) skewX(-5deg); }
+  50% { transform: translateX(2px) skewX(5deg); }
+  100% { transform: translateX(-1px) skewX(-2deg); }
+}
+
+/* ================================================
+   Category badge
+   ================================================ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  border: 1px solid currentColor;
+}
+.badge-web { color: #00f5ff; border-color: #00f5ff22; background: #00f5ff0a; }
+.badge-crypto { color: #00ff41; border-color: #00ff4122; background: #00ff410a; }
+.badge-forensics { color: #ffff00; border-color: #ffff0022; background: #ffff000a; }
+.badge-reverse { color: #ff8c00; border-color: #ff8c0022; background: #ff8c000a; }
+.badge-pwn { color: #ff4444; border-color: #ff444422; background: #ff44440a; }
+.badge-misc { color: #cc55ff; border-color: #cc55ff22; background: #cc55ff0a; }
+.badge-network { color: #44aaff; border-color: #44aaff22; background: #44aaff0a; }
+.badge-osint { color: #ff69b4; border-color: #ff69b422; background: #ff69b40a; }
+.badge-malware { color: #ff2222; border-color: #ff222222; background: #ff22220a; }
+.badge-privesc { color: #ffa500; border-color: #ffa50022; background: #ffa5000a; }
+
+.diff-easy { color: #00ff41; }
+.diff-medium { color: #ffff00; }
+.diff-hard { color: #ff8c00; }
+.diff-insane { color: #ff4444; text-shadow: 0 0 8px #ff4444; }
+
+/* ================================================
+   Solved overlay
+   ================================================ */
+.solved-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: #00ff4122; color: #00ff41;
+  border: 1px solid #00ff41;
+  border-radius: 4px; font-size: 0.65rem; padding: 2px 6px;
+}
+
+/* ================================================
+   Progress bar
+   ================================================ */
+.progress-bar {
+  height: 4px; border-radius: 2px;
+  background: #1a2a1a;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, #00ff41, #00f5ff);
+  transition: width 0.6s ease;
+}
+
+/* XP Progress bar (thicker) */
+.xp-bar {
+  height: 8px; border-radius: 4px;
+  background: #1a2a1a;
+  overflow: hidden;
+}
+.xp-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, #00ff41, #00f5ff, #ff00ff);
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ================================================
+   Table
+   ================================================ */
+.ctf-table { width: 100%; border-collapse: collapse; }
+.ctf-table th {
+  color: #00f5ff; font-size: 0.75rem; letter-spacing: 0.1em;
+  text-transform: uppercase; border-bottom: 1px solid #00f5ff33;
+  padding: 0.75rem 1rem; text-align: left;
+}
+.ctf-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #1a1a1a; color: #aaa; }
+.ctf-table tr:hover td { color: #00ff41; background: #00ff4108; }
+
+/* ================================================
+   Rank medal
+   ================================================ */
+.rank-1 { color: #ffd700; text-shadow: 0 0 12px #ffd700; }
+.rank-2 { color: #c0c0c0; }
+.rank-3 { color: #cd7f32; }
+
+/* ================================================
+   Filter Bar
+   ================================================ */
+.filter-btn {
+  padding: 4px 12px;
+  font-size: 0.7rem;
+  border: 1px solid #1a2a1a;
+  border-radius: 9999px;
+  color: #555;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  letter-spacing: 0.05em;
+}
+.filter-btn:hover {
+  border-color: #00ff4155;
+  color: #00ff41;
+}
+.filter-btn.filter-active {
+  border-color: #00ff41;
+  color: #00ff41;
+  background: #00ff4110;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.1);
+}
+
+/* ================================================
+   Shake animation (wrong flag)
+   ================================================ */
+@keyframes shakeWrong {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+.shake-wrong {
+  animation: shakeWrong 0.6s ease;
+  border-color: #ff4444 !important;
+  box-shadow: 0 0 15px rgba(255, 68, 68, 0.3) !important;
+}
+
+/* ================================================
+   Toast Notifications
+   ================================================ */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  background: #0d0d0d;
+  border: 1px solid #1a2a1a;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+  min-width: 280px;
+  max-width: 400px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  animation: slideInRight 0.3s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.toast-success { border-color: #00ff4155; }
+.toast-error { border-color: #ff444455; }
+.toast-info { border-color: #00f5ff55; }
+.toast-warning { border-color: #ffff0055; }
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ================================================
+   Skeleton Loading
+   ================================================ */
+.skeleton {
+  background: linear-gradient(90deg, #0d0d0d 25%, #1a2a1a 50%, #0d0d0d 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ================================================
+   Achievement Card
+   ================================================ */
+.achievement-card {
+  background: #0d0d0d;
+  border: 1px solid #1a2a1a;
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+  transition: all 0.3s;
+}
+.achievement-card:hover {
+  border-color: #00f5ff;
+  box-shadow: 0 0 15px rgba(0, 245, 255, 0.15);
+  transform: translateY(-2px);
+}
+.achievement-card.earned {
+  border-color: #00ff4144;
+  background: #00ff4108;
+}
+.achievement-card.locked {
+  opacity: 0.4;
+  filter: grayscale(100%);
+}
+
+/* ================================================
+   Heatmap (activity graph)
+   ================================================ */
+.heatmap-cell {
+  width: 12px; height: 12px;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.heatmap-cell:hover {
+  transform: scale(1.5);
+  box-shadow: 0 0 8px currentColor;
+}
+.heat-0 { background: #0d0d0d; }
+.heat-1 { background: #00ff4133; }
+.heat-2 { background: #00ff4166; }
+.heat-3 { background: #00ff4199; }
+.heat-4 { background: #00ff41; }
+
+/* ================================================
+   Animations
+   ================================================ */
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideDown { from{transform:translateY(-100%)} to{transform:translateY(0)} }
+@keyframes scanline {
+  0%{transform:translateY(-100%)} 100%{transform:translateY(100vh)}
+}
+@keyframes pulse-neon {
+  0%,100% { box-shadow: 0 0 5px #00ff41, 0 0 10px #00ff41; }
+  50% { box-shadow: 0 0 20px #00ff41, 0 0 40px #00ff41; }
+}
+@keyframes pulse-glow {
+  0%, 100% { text-shadow: 0 0 5px currentColor; }
+  50% { text-shadow: 0 0 20px currentColor, 0 0 40px currentColor; }
+}
+
+/* Scanline overlay effect */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:1;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+  );
+}
+
+/* Loading spinner */
+.spinner {
+  width: 20px; height: 20px; border: 2px solid #1a2a1a;
+  border-top-color: #00ff41; border-radius: 50%;
+  animation: spin 0.8s linear infinite; display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Typing cursor */
+.typing-cursor::after {
+  content: '_'; animation: blink 1s step-end infinite; color: #00ff41;
+}
+
+/* ================================================
+   Onboarding Modal
+   ================================================ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 9000;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.3s ease;
+}
+.modal-content {
+  background: #0d0d0d;
+  border: 1px solid #00ff4133;
+  border-radius: 8px;
+  max-width: 480px; width: 90%;
+  padding: 2rem;
+  box-shadow: 0 0 40px rgba(0, 255, 65, 0.1);
+  animation: fadeIn 0.4s ease;
+}
+
+/* ================================================
+   Rank Colors
+   ================================================ */
+.rank-script-kiddie { color: #888; }
+.rank-apprentice { color: #00ff41; }
+.rank-hacker { color: #00f5ff; }
+.rank-elite { color: #ffff00; text-shadow: 0 0 8px #ffff0044; }
+.rank-ninja { color: #ff00ff; text-shadow: 0 0 8px #ff00ff44; }
+.rank-architect { color: #ff4444; text-shadow: 0 0 12px #ff444444; animation: pulse-glow 2s ease-in-out infinite; }

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Create Team — HackArena CTF{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-matrix glitch" data-text="CREATE TEAM">CREATE TEAM</h1>
+        <p class="text-gray-600 text-sm mt-2">Assemble your squad</p>
+    </div>
+
+    <div class="terminal-card p-8 rounded-lg">
+        <div class="text-sm mb-6 opacity-60">
+            <span class="text-green-700">root@hackarena</span><span class="text-gray-600">:</span>
+            <span class="text-blue-500">~</span><span class="text-gray-600">$ </span>
+            <span class="typing-cursor">./create-team.sh</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('teams.create_team') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-5">
+                <label class="block text-xs text-gray-500 uppercase tracking-widest mb-2">Team Name</label>
+                <input type="text" name="name" class="terminal-input" placeholder="Shadow Collective" required
+                       minlength="3" maxlength="50" autocomplete="off">
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-xs text-gray-500 uppercase tracking-widest mb-2">Description (optional)</label>
+                <textarea name="description" class="terminal-input" rows="3" maxlength="500"
+                          placeholder="We hack stuff..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-neon w-full py-3 text-sm font-bold tracking-widest uppercase rounded">
+                [ CREATE TEAM ]
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

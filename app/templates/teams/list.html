@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Teams — HackArena CTF{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <h1 class="text-4xl font-bold text-matrix glitch" data-text="TEAMS">TEAMS</h1>
+        <p class="text-gray-600 text-sm mt-1">Form alliances. Dominate together.</p>
+    </div>
+    <div class="flex gap-3">
+        {% if not user_team %}
+        <a href="{{ url_for('teams.create_team') }}" class="btn-neon px-4 py-2 text-xs rounded">+ Create Team</a>
+        <form method="POST" action="{{ url_for('teams.join_team') }}" class="flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="invite_code" class="terminal-input text-xs w-36" placeholder="Invite code..." required>
+            <button type="submit" class="btn-cyan px-3 py-2 text-xs rounded">Join</button>
+        </form>
+        {% else %}
+        <span class="text-neon-cyan text-sm">Your team: <strong>{{ user_team.name }}</strong></span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Team Leaderboard -->
+<div class="terminal-card-static rounded-lg overflow-hidden">
+    <table class="ctf-table">
+        <thead>
+            <tr>
+                <th class="w-16">Rank</th>
+                <th>Team</th>
+                <th class="text-right">Members</th>
+                <th class="text-right">Total Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in teams %}
+            <tr class="{% if user_team and entry.team.id == user_team.id %}bg-matrix bg-opacity-5 border-l-2 border-matrix{% endif %}">
+                <td class="font-bold {% if loop.index == 1 %}rank-1 text-lg{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}text-gray-600{% endif %}">
+                    {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('teams.team_detail', team_id=entry.team.id) }}"
+                       class="text-neon-cyan text-sm font-bold hover:text-matrix transition-colors">
+                        {{ entry.team.name }}
+                    </a>
+                    {% if user_team and entry.team.id == user_team.id %}
+                    <span class="text-xs text-gray-600 ml-2">← your team</span>
+                    {% endif %}
+                </td>
+                <td class="text-right text-gray-500 text-sm">{{ entry.members }}</td>
+                <td class="text-right text-neon-yellow font-bold">{{ entry.score }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center text-gray-600 py-10">No teams yet — be the first to create one!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

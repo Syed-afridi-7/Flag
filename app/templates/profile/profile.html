@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block title %}Profile: {{ profile_user.username }} — HackArena CTF{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- LEFT: User card -->
+    <div class="space-y-5">
+        <!-- Profile Card -->
+        <div class="terminal-card p-6 rounded-lg text-center">
+            <!-- Identicon-style avatar -->
+            <div class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-matrix/30 flex items-center justify-center text-4xl bg-black">
+                {{ profile_user.rank_icon }}
+            </div>
+            <h1 class="text-xl font-bold text-matrix">{{ profile_user.username }}</h1>
+            <div class="text-xs mt-1 text-neon-cyan font-bold">{{ profile_user.rank_title }}</div>
+            <div class="text-gray-600 text-xs mt-1">
+                {{ profile_user.email if (current_user.is_admin or current_user.id == profile_user.id) else '***@***' }}
+            </div>
+
+            {% if profile_user.bio %}
+            <p class="text-gray-500 text-xs mt-3 italic">{{ profile_user.bio }}</p>
+            {% endif %}
+
+            {% if profile_user.is_admin %}
+            <span class="badge text-neon-magenta border-neon-magenta mt-2">⚡ ADMIN</span>
+            {% elif profile_user.is_moderator %}
+            <span class="badge text-neon-cyan border-neon-cyan mt-2">🛡 MOD</span>
+            {% endif %}
+
+            {% if profile_user.current_team %}
+            <div class="mt-2">
+                <a href="{{ url_for('teams.team_detail', team_id=profile_user.current_team.id) }}"
+                   class="badge text-neon-yellow border-neon-yellow hover:bg-neon-yellow/10 transition-colors">
+                    ⚔️ {{ profile_user.current_team.name }}
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Level & XP -->
+            <div class="mt-5 pt-5 border-t border-green-900">
+                <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="text-gray-500">Level {{ profile_user.level }}</span>
+                    <span class="text-neon-cyan text-xs">{{ profile_user.xp_progress.current }} / {{ profile_user.xp_progress.needed }} XP</span>
+                </div>
+                <div class="xp-bar">
+                    <div class="xp-fill" style="width: {{ profile_user.xp_progress.percent }}%"></div>
+                </div>
+            </div>
+
+            <!-- Score -->
+            <div class="mt-4 pt-4 border-t border-green-900">
+                <div class="text-4xl font-bold text-neon-yellow">{{ profile_user.score }}</div>
+                <div class="text-xs text-gray-600 uppercase tracking-widest">Total Score</div>
+            </div>
+
+            <!-- Edit bio (own profile only) -->
+            {% if current_user.id == profile_user.id %}
+            <details class="mt-4 text-left">
+                <summary class="text-xs text-gray-600 cursor-pointer hover:text-matrix transition-colors">Edit Profile</summary>
+                <form method="POST" action="{{ url_for('profile.edit_profile', username=profile_user.username) }}" class="mt-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <textarea name="bio" class="terminal-input text-xs" rows="3" maxlength="500"
+                              placeholder="Tell us about yourself...">{{ profile_user.bio }}</textarea>
+                    <button type="submit" class="btn-neon w-full py-1.5 text-xs rounded mt-2">Save</button>
+                </form>
+            </details>
+            {% endif %}
+        </div>
+
+        <!-- Stats -->
+        <div class="terminal-card-static p-5 rounded-lg">
+            <h2 class="text-xs text-neon-cyan uppercase tracking-widest mb-4">// Stats</h2>
+            <div class="space-y-3">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Global Rank</span>
+                    <span class="text-neon-yellow font-bold">#{{ rank_position }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Challenges Solved</span>
+                    <span class="text-matrix font-bold">{{ solved_subs | length }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Total XP</span>
+                    <span class="text-neon-cyan font-bold">{{ profile_user.xp }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Current Streak</span>
+                    <span class="text-neon-yellow font-bold">{{ profile_user.streak_days }}🔥</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Member Since</span>
+                    <span class="text-gray-400">{{ profile_user.created_at.strftime('%Y-%m-%d') }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category breakdown with progress -->
+        {% if category_totals %}
+        <div class="terminal-card-static p-5 rounded-lg">
+            <h2 class="text-xs text-neon-cyan uppercase tracking-widest mb-4">// Categories</h2>
+            {% for cat, total in category_totals.items() %}
+            {% set solved_count = category_stats.get(cat, 0) %}
+            {% set pct = ((solved_count / total) * 100) | int %}
+            <div class="mb-3">
+                <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="badge badge-{{ cat }}">{{ cat }}</span>
+                    <span class="text-gray-500">{{ solved_count }}/{{ total }}</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ pct }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- RIGHT: Activity -->
+    <div class="lg:col-span-2 space-y-5">
+
+        <!-- Activity Heatmap -->
+        <div class="terminal-card-static p-5 rounded-lg">
+            <h2 class="text-xs text-neon-cyan uppercase tracking-widest mb-4">// Activity (365 days)</h2>
+            <div class="overflow-x-auto pb-2">
+                <div class="flex gap-[3px]" style="min-width:700px;">
+                    {% set ns = namespace(week=[]) %}
+                    {% for day in heatmap_data %}
+                        {% if day.weekday == 0 and ns.week | length > 0 %}
+                        <div class="flex flex-col gap-[3px]">
+                            {% for d in ns.week %}
+                            <div class="heatmap-cell heat-{{ d.level }}" title="{{ d.date }}: {{ d.count }} solve{{ 's' if d.count != 1 }}"></div>
+                            {% endfor %}
+                        </div>
+                        {% set ns.week = [] %}
+                        {% endif %}
+                        {% set ns.week = ns.week + [day] %}
+                    {% endfor %}
+                    {% if ns.week %}
+                    <div class="flex flex-col gap-[3px]">
+                        {% for d in ns.week %}
+                        <div class="heatmap-cell heat-{{ d.level }}" title="{{ d.date }}: {{ d.count }} solve{{ 's' if d.count != 1 }}"></div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-2 mt-2 text-xs text-gray-600">
+                    <span>Less</span>
+                    <div class="heatmap-cell heat-0"></div>
+                    <div class="heatmap-cell heat-1"></div>
+                    <div class="heatmap-cell heat-2"></div>
+                    <div class="heatmap-cell heat-3"></div>
+                    <div class="heatmap-cell heat-4"></div>
+                    <span>More</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="terminal-card-static p-5 rounded-lg">
+            <h2 class="text-xs text-neon-cyan uppercase tracking-widest mb-4">
+                // Achievements ({{ user_achievements | length }}/{{ all_achievements | length }})
+            </h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {% for ach in all_achievements %}
+                {% set earned = ach.id in earned_ach_ids %}
+                <div class="achievement-card {{ 'earned' if earned else 'locked' }}">
+                    <div class="text-2xl mb-1">{{ ach.icon }}</div>
+                    <div class="text-xs font-bold {{ 'text-matrix' if earned else 'text-gray-600' }}">{{ ach.name }}</div>
+                    <div class="text-xs text-gray-600 mt-1">{{ ach.description }}</div>
+                    {% if earned %}
+                    <div class="text-xs text-neon-yellow mt-1">+{{ ach.xp_reward }} XP</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Solved challenges -->
+        <div class="terminal-card-static p-5 rounded-lg">
+            <h2 class="text-xs text-neon-cyan uppercase tracking-widest mb-4">// Solved Challenges</h2>
+            {% if solved_subs %}
+            <div class="space-y-2">
+                {% for sub in solved_subs %}
+                {% set ch = solved_map.get(sub.challenge_id) %}
+                {% if ch %}
+                <div class="flex items-center justify-between py-2 border-b border-green-900/20">
+                    <div class="flex items-center gap-3">
+                        <span class="text-matrix text-sm">✓</span>
+                        <a href="{{ url_for('challenges.challenge_detail', slug=ch.slug) }}"
+                            class="text-sm hover:text-matrix transition-colors text-gray-300">
+                            {{ ch.title }}
+                        </a>
+                        <span class="badge badge-{{ ch.category }} text-xs">{{ ch.category }}</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-right">
+                        <span class="text-neon-yellow text-sm font-bold">+{{ ch.points }}</span>
+                        <span class="text-gray-700 text-xs">{{ sub.created_at.strftime('%m/%d') }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-600 text-sm text-center py-4">No solved challenges yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Recent submissions -->
+        <div class="terminal-card-static p-5 rounded-lg">
+            <h2 class="text-xs text-neon-cyan uppercase tracking-widest mb-4">// Submission History</h2>
+            <div class="overflow-x-auto">
+                <table class="ctf-table text-sm">
+                    <thead>
+                        <tr>
+                            <th>Challenge</th>
+                            <th>Status</th>
+                            <th class="text-right">Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in recent_subs %}
+                        <tr>
+                            <td>
+                                {% set ch = solved_map.get(sub.challenge_id) %}
+                                {% if ch %}
+                                <a href="{{ url_for('challenges.challenge_detail', slug=ch.slug) }}"
+                                    class="hover:text-matrix transition-colors">{{ ch.title }}</a>
+                                {% else %}
+                                <span class="text-gray-600">#{{ sub.challenge_id }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if sub.is_correct %}
+                                <span class="text-matrix text-xs">✅ Correct (+{{ sub.points_earned }}pts)</span>
+                                {% else %}
+                                <span class="text-red-500 text-xs">❌ Wrong</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right text-gray-700 text-xs whitespace-nowrap">
+                                {{ sub.created_at.strftime('%Y-%m-%d %H:%M') }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-gray-600 py-4">No submissions yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Onboarding Modal (first time) -->
+{% if current_user.id == profile_user.id and not current_user.onboarded %}
+{% include "profile/_onboarding_modal.html" ignore missing %}
+{% endif %}
+{% endblock %}

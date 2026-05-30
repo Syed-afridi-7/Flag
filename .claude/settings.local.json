@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tree -L 3 /mnt/e/CTF -I '__pycache__|*.pyc|venv|instance' 2>/dev/null || find /mnt/e/CTF -type d -not -path '*/.*' -not -path '*/__pycache__*' -not -path '*/venv/*' | sort | head -30)",
+      "Bash(ls -la *.db instance/*.db 2>/dev/null; ls instance/ 2>/dev/null)",
+      "Bash(rm instance/ctf.db && python seed.py 2>&1)",
+      "Bash(pip install python-dotenv 2>&1 | tail -3)",
+      "Bash(pip3 install python-dotenv flask flask-login flask-sqlalchemy flask-wtf flask-limiter flask-bcrypt email-validator 2>&1 | tail -5)",
+      "Bash(python3 -m pip install python-dotenv flask flask-login flask-sqlalchemy flask-wtf flask-limiter flask-bcrypt email-validator 2>&1 | tail -10)",
+      "Bash(apt-get update -qq && apt-get install -y -qq python3-pip 2>&1 | tail -5)",
+      "Bash(pip3 install -r requirements.txt 2>&1 | tail -10)",
+      "Bash(pip3 install --break-system-packages -r requirements.txt 2>&1 | tail -10)",
+      "Bash(python3 seed.py 2>&1)"
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — HackArena CTF{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <h1 class="text-4xl font-bold text-matrix glitch" data-text="LEADERBOARD">LEADERBOARD</h1>
+        <p class="text-gray-600 text-sm mt-1">
+            Live rankings &middot; refreshes every <span id="countdown" class="text-neon-cyan">30</span>s
+        </p>
+    </div>
+    <div class="flex items-center gap-3">
+        <div class="text-xs text-gray-700">
+            <span id="last-update"></span>
+        </div>
+    </div>
+</div>
+
+<!-- Top 3 Podium (if enough players) -->
+{% if board | length >= 3 %}
+<div class="grid grid-cols-3 gap-4 mb-8">
+    <!-- 2nd Place -->
+    <div class="terminal-card p-5 rounded-lg text-center order-1">
+        <div class="text-3xl mb-2">🥈</div>
+        <a href="{{ url_for('profile.view_profile', username=board[1].username) }}"
+           class="text-sm font-bold text-neon-cyan hover:text-matrix transition-colors">{{ board[1].username }}</a>
+        <div class="text-xs text-gray-600 mt-1">{{ board[1].rank_icon }} {{ board[1].rank_title }}</div>
+        <div class="text-2xl font-bold text-neon-yellow mt-2">{{ board[1].score }}</div>
+        <div class="text-xs text-gray-600">{{ board[1].solve_count }} solves</div>
+    </div>
+    <!-- 1st Place -->
+    <div class="terminal-card p-6 rounded-lg text-center order-0 md:order-1 border-neon-yellow/30 shadow-lg shadow-yellow-900/10">
+        <div class="text-4xl mb-2">🥇</div>
+        <a href="{{ url_for('profile.view_profile', username=board[0].username) }}"
+           class="text-lg font-bold text-neon-yellow hover:text-matrix transition-colors">{{ board[0].username }}</a>
+        <div class="text-xs text-gray-600 mt-1">{{ board[0].rank_icon }} {{ board[0].rank_title }}</div>
+        <div class="text-3xl font-bold text-neon-yellow mt-2">{{ board[0].score }}</div>
+        <div class="text-xs text-gray-600">{{ board[0].solve_count }} solves</div>
+    </div>
+    <!-- 3rd Place -->
+    <div class="terminal-card p-5 rounded-lg text-center order-2">
+        <div class="text-3xl mb-2">🥉</div>
+        <a href="{{ url_for('profile.view_profile', username=board[2].username) }}"
+           class="text-sm font-bold text-neon-cyan hover:text-matrix transition-colors">{{ board[2].username }}</a>
+        <div class="text-xs text-gray-600 mt-1">{{ board[2].rank_icon }} {{ board[2].rank_title }}</div>
+        <div class="text-2xl font-bold text-neon-yellow mt-2">{{ board[2].score }}</div>
+        <div class="text-xs text-gray-600">{{ board[2].solve_count }} solves</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Full Leaderboard Table -->
+<div class="terminal-card-static rounded-lg overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="ctf-table" id="scoreboard-table">
+            <thead>
+                <tr>
+                    <th class="w-16">Rank</th>
+                    <th>Player</th>
+                    <th class="text-center hidden sm:table-cell">Level</th>
+                    <th class="text-right">Score</th>
+                    <th class="text-right hidden sm:table-cell">XP</th>
+                    <th class="text-right hidden md:table-cell">Solves</th>
+                    <th class="text-right hidden md:table-cell">Streak</th>
+                </tr>
+            </thead>
+            <tbody id="scoreboard-body">
+                {% for entry in board %}
+                <tr class="transition-colors
+          {% if entry.username == current_user.username %}bg-matrix/5 border-l-2 border-matrix{% endif %}">
+                    <td class="font-bold
+            {% if entry.rank == 1 %}rank-1 text-lg
+            {% elif entry.rank == 2 %}rank-2
+            {% elif entry.rank == 3 %}rank-3
+            {% else %}text-gray-600{% endif %}">
+                        {% if entry.rank <= 3 %}
+                        {{ ['🥇','🥈','🥉'][entry.rank - 1] }}
+                        {% else %}#{{ entry.rank }}{% endif %}
+                    </td>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <span class="text-base">{{ entry.rank_icon }}</span>
+                            <a href="{{ url_for('profile.view_profile', username=entry.username) }}"
+                                class="hover:text-matrix transition-colors text-neon-cyan text-sm font-bold">
+                                {{ entry.username }}
+                            </a>
+                            {% if entry.username == current_user.username %}
+                            <span class="text-xs text-gray-600">← you</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="text-center hidden sm:table-cell">
+                        <span class="text-xs text-neon-cyan">Lv.{{ entry.level }}</span>
+                        <span class="text-xs text-gray-600 ml-1">{{ entry.rank_title }}</span>
+                    </td>
+                    <td class="text-right text-neon-yellow font-bold">{{ entry.score }}</td>
+                    <td class="text-right hidden sm:table-cell text-gray-500 text-sm">{{ entry.xp }}</td>
+                    <td class="text-right hidden md:table-cell text-gray-500 text-sm">{{ entry.solve_count }}</td>
+                    <td class="text-right hidden md:table-cell text-gray-500 text-sm">
+                        {% if entry.streak > 0 %}{{ entry.streak }}🔥{% else %}-{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-gray-600 py-10">No scores yet — go solve challenges!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/scoreboard.js') }}"></script>
+{% endblock %}

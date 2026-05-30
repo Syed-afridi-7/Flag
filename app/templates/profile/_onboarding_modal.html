@@ -1,0 +1,43 @@
+<!-- Onboarding Welcome Modal -->
+<div class="modal-overlay" id="onboarding-modal">
+    <div class="modal-content">
+        <div class="text-center">
+            <div class="text-5xl mb-4">⚡</div>
+            <h2 class="text-2xl font-bold text-matrix mb-2">Welcome to HackArena!</h2>
+            <p class="text-gray-500 text-sm mb-6">
+                You've joined the arena. Here's how to get started:
+            </p>
+        </div>
+
+        <div class="space-y-4 mb-6">
+            <div class="flex items-start gap-3">
+                <span class="text-neon-yellow text-lg">1.</span>
+                <div>
+                    <div class="text-sm text-matrix font-bold">Solve Challenges</div>
+                    <div class="text-xs text-gray-500">Start with Easy challenges to warm up. Each solve earns you points and XP.</div>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="text-neon-yellow text-lg">2.</span>
+                <div>
+                    <div class="text-sm text-matrix font-bold">Level Up</div>
+                    <div class="text-xs text-gray-500">Earn XP to climb from Script Kiddie to Shadow Architect. Unlock achievements along the way.</div>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="text-neon-yellow text-lg">3.</span>
+                <div>
+                    <div class="text-sm text-matrix font-bold">Compete</div>
+                    <div class="text-xs text-gray-500">Check the leaderboard, form a team, and prove you're the best.</div>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('profile.mark_onboarded') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-neon w-full py-3 text-sm font-bold tracking-widest uppercase rounded">
+                [ START HACKING ]
+            </button>
+        </form>
+    </div>
+</div>
